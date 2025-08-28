@@ -3,26 +3,20 @@
   const btnSubmit = document.getElementById('btnSubmit');
   const btnClear = document.getElementById('btnClear');
   const result = document.getElementById('result');
+  const victoryScreen = document.getElementById('victoryScreen');
+  const finishTime = document.getElementById('finishTime');
 
-  // EDIT THIS: set your 10-character winning code here.
-  // Example: 'CRESC3NT1A' (change to your real answer)
+  // Set your 10-character winning code
   const ANSWER = 'CRESC3NT1A';
 
-  // Make letters uppercase automatically, auto-advance focus
+  // Auto-uppercase, move focus
   inputs.forEach((inp, idx) => {
-    inp.addEventListener('input', (e) => {
-      const val = inp.value;
-      if (!val) return;
-      // Keep only first char
-      const c = val[0];
-      // Uppercase for letters; keep symbols/numbers
-      inp.value = c.toUpperCase();
-
-      // Move to next input
+    inp.addEventListener('input', () => {
+      if (!inp.value) return;
+      inp.value = inp.value[0].toUpperCase();
       if (idx < inputs.length - 1) inputs[idx + 1].focus();
     });
 
-    // Backspace to previous input if empty
     inp.addEventListener('keydown', (e) => {
       if (e.key === 'Backspace' && !inp.value && idx > 0) {
         inputs[idx - 1].focus();
@@ -38,6 +32,7 @@
     });
   });
 
+  // Clear button
   btnClear.addEventListener('click', () => {
     inputs.forEach(i => i.value = '');
     result.textContent = '';
@@ -45,6 +40,7 @@
     inputs[0].focus();
   });
 
+  // Submit button
   btnSubmit.addEventListener('click', () => {
     const guess = inputs.map(i => (i.value || '')).join('');
     if (guess.length < inputs.length){
@@ -53,15 +49,35 @@
       return;
     }
     if (guess.toUpperCase() === ANSWER.toUpperCase()){
+      showVictoryScreen();
+      // document.querySelector('.game').style.display = 'none';
       confetti();
-      result.textContent = 'Unlocked! Welcome to the next stage 🎉';
-      result.className = 'result ok';
     } else {
       result.textContent = 'Incorrect sequence. Keep solving!';
       result.className = 'result nope';
       shake(inputs);
     }
   });
+
+  function showVictoryScreen() {
+    document.querySelector(".game-header").style.display = "none";
+    document.querySelector(".inputs-grid").style.display = "none";
+    document.querySelector(".controls").style.display = "none";
+    document.querySelector(".hints").style.display = "none";
+    result.style.display = "none";
+
+    victoryScreen.classList.remove("hidden");
+
+    const now = new Date();
+    finishTime.textContent = `Finished at ${now.toLocaleTimeString()}`;
+
+    finishTime.style.position = "fixed";
+    finishTime.style.bottom = "10px";
+    finishTime.style.right = "20px";
+    finishTime.style.fontSize = "14px";
+    finishTime.style.color = "#0f0";
+    finishTime.style.opacity = "0.9";
+  }
 
   function shake(nodes){
     nodes.forEach(n => {
@@ -73,7 +89,6 @@
     });
   }
 
-  // Minimal confetti without libs
   function confetti(){
     const N = 60;
     for (let i=0;i<N;i++){
@@ -98,6 +113,6 @@
     }
   }
 
-  // Autofocus first input
+  // Focus first input on load
   inputs[0].focus();
 })();
